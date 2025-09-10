@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>pop</title>
+    <script src="/js/jquery.js"></script>
+</head>
+<body>
+        <script>
+        $(window).scroll(function () {
+            if ($(this).scrollTop() > 10) {
+                $("#header").addClass("on");
+            } else {
+                $("#header").removeClass("on");
+            }
+        });
+
+        $(document).ready(function () {
+            function mobileMenuInit() {
+                // 모바일용 메뉴 이벤트 바인딩
+                $("#header .nav .lnb").hide();
+                $("#fullmenu").hide();
+
+                // Depth 클릭 이벤트
+                $("#header .nav ul li.depth01 span").off("click").on("click", function () {
+                    $(this).toggleClass("bold");
+                    $(this).parent().siblings().find("span").removeClass("bold");
+                    $(this).parent().find(".lnb").stop().slideToggle();
+                    $(this).parent().siblings().find(".lnb").stop().slideUp();
+                });
+
+                // 햄버거 클릭 이벤트 (모바일용)
+                $("#header .hamburger").off("click").on("click", function () {
+                    $(this).toggleClass("is-active");
+                    $("#header").toggleClass("active");
+                    $("#fullmenu").toggleClass("active");
+
+                    // 모바일일 때만 추가 처리
+                    if ($(window).width() < 991) {
+                        $("#header .nav .lnb").hide();
+                        $("#header .nav ul li.depth01 span").removeClass("bold");
+                        $("html").toggleClass("lock");
+                    }
+                });
+            }
+
+            function resetMenu() {
+                // PC 사이즈로 돌아올 경우 초기화
+                if ($(window).width() >= 991) {
+                    $("#header .nav .lnb").show();
+                    $("#fullmenu").show();
+                    $("html").removeClass("lock");
+                    $("#header .hamburger").removeClass("is-active");
+                    $("#header").removeClass("active");
+                    $("#fullmenu").removeClass("active");
+
+                    $("#header .hamburger").off("click").on("click", function () {
+                        $(this).toggleClass("is-active");
+                        $("#header").toggleClass("active");
+                        $("#fullmenu").toggleClass("active");
+                    });
+                } else {
+                    mobileMenuInit(); // 모바일 초기화
+                }
+            }
+
+            // 최초 실행
+            resetMenu();
+
+            // 윈도우 리사이즈 대응
+            $(window).resize(function () {
+                resetMenu();
+            });
+        });
+
+    </script>
+
+    <!-- } 상단 끝 -->
+
+
+    <!-- 팝업레이어 시작 
+     <div id="_pop">
+        <h2>팝업레이어 알림</h2>
+
+        <span class="sound_only">팝업레이어 알림이 없습니다.</span>
+    </div> 
+
+    <script>
+        $(function () {
+            $("._pops_reject").click(function () {
+                var id = $(this).attr('class').split(' ');
+                var ck_name = id[1];
+                var exp_time = parseInt(id[2]);
+                $("#" + id[1]).css("display", "none");
+                set_cookie(ck_name, 1, exp_time, g5_cookie_domain);
+            });
+            $('._pops_close').click(function () {
+                var idb = $(this).attr('class').split(' ');
+                $('#' + idb[1]).css('display', 'none');
+            });
+            $("#").css("z-index", 1000);
+        });
+    </script>
+
+      팝업레이어 끝 -->
+     <script type="text/javascript">
+  
+  /**
+   * * 멀티 팝업 닫기 클릭
+   * * 열려 있는 싱글팝업의 개수를 구한다.
+   * * 열려 있는 싱글팝업이 없다면 배경을 없애고 종료한다.
+   */
+  function closeMulti(id) {
+    let openOtherPopup = 0; // off 클래스 초기화
+    
+    // 열려 있는 싱글팝업의 개수 구하기
+    $('.popwrap_s').each(function() {
+      if ($(this).hasClass('off') === false) {
+        openOtherPopup++;
+      }
+    });
+
+    // console.log(openOtherPopup);
+
+    if(openOtherPopup === 0){
+      $("#popup_bg").fadeOut(); 
+    } else {
+      $("#" + id).addClass('off').fadeOut(); // off 클래스 추가하면서 닫기
+    }
+  }
+
+  /* 멀티 팝업 오늘 하루 안보기 */
+  function CLOSETODAY(id) {
+    set_cookie(id, "Y", 24);
+    if ($("#" + id).closest('.popwrap_s').length > 0) {
+      closeSingle(id);
+
+      return;
+    }
+    if ($("#" + id).closest('.popwrap_m').length > 0) {
+      closeMulti(id);
+
+      return;
+    }
+  }
+
+  /* 멀티 팝업 쿠키 입력 */
+  function set_cookie(name, value, expirehours, domain) {
+    var today = new Date();
+    today.setTime(today.getTime() + (60 * 60 * 1000 * expirehours));
+    document.cookie = name + "=" + escape(value) + "; path=/; expires=" + today.toGMTString() + ";";
+    if (domain) {
+      document.cookie += "domain=" + domain + ";";
+    }
+  }
+
+  /* 멀티 팝업 쿠키 확인 */
+  function getCookie(c_name) {
+    var i, x, y, ARRcookies = document.cookie.split(";");
+    for (i = 0; i < ARRcookies.length; i++) {
+      x = ARRcookies[i].substr(0, ARRcookies[i].indexOf("="));
+      y = ARRcookies[i].substr(ARRcookies[i].indexOf("=") + 1);
+      x = x.replace(/^\s+|\s+$/g, "");
+
+      if (x == c_name) {
+        return unescape(y);
+      }
+    }
+  }
+
+  /**
+   * 멀티 팝업 쿠키 검사
+   * 오늘 하루 안보기 버튼을 클릭했을 경우 팝업 표시
+   * 그렇지 않을 경우 off 클래스 추가
+   */
+  $(function() {
+    if (getCookie("pop01") != "Y") {
+      $('#pop01').fadeIn();
+      // $('html').addClass('lock');
+    } else {
+      $('#pop01').addClass('off');
+    }
+
+    if (getCookie("single_0") != "Y") {
+      $('#single_0').fadeIn();
+    } else {
+      $('#single_0').addClass('off');
+    }
+    if (getCookie("single_1") != "Y") {
+      $('#single_1').fadeIn();
+    } else {
+      $('#single_1').addClass('off');
+    }
+    if (getCookie("single_2") != "Y") {
+      $('#single_2').fadeIn();
+    } else {
+      $('#single_2').addClass('off');
+    }
+    if (getCookie("single_3") != "Y") {
+      $('#single_3').fadeIn();
+    } else {
+      $('#single_3').addClass('off');
+    }
+
+    var closeCnt = 0;
+
+    $(".popwrap_m, .popwrap_s").each(function() {
+      if ($(this).css("display") != "none") {
+        closeCnt++;
+      }
+      // console.log(closeCnt);
+      if (closeCnt > 0) {
+        $("#popup_bg").fadeIn();
+      }
+    });
+  });
+
+  /* ---------------------------
+   * 기간 만료시 팝업 종료 쿠키
+   * -------------------------- */
+  function get_cookie(name) {
+    var find_sw;
+    var val = document.cookie.split(';');
+    for (var i = 0; i < val.length; i++) {
+      find_sw = val[i].split('=');
+      if (find_sw[0].replace(/^\s+|\s+$/g, '') == name) {
+        return unescape(find_sw[1]);
+        break;
+      }
+    }
+  }
+
+  // 기간 만료 팝업 삭제
+  let 기간만료삭제 = function(num) {
+    today = new Date();
+    dateArray = (팝업개수[Object.keys(팝업개수)[num - 1]].end_date).split("-");
+    dateObj = new Date(dateArray[0], Number(dateArray[1]) - 1, dateArray[2]);
+    betweenDay = (today.getTime() - dateObj.getTime()) / 1000 / 60 / 60 / 24;
+
+    // console.log(today);
+    // console.log(dateArray);
+    // console.log(dateObj);
+  }
+
+  /* ----------------------------------------- 
+   * 자바스크립트로 STYLE 에 CSS 생성하는 함수
+   * ---------------------------------------- */
+  function createCSSSelector(selector, style) {
+    if (!document.styleSheets) return;
+    if (document.getElementsByTagName('head').length == 0) return;
+
+    var styleSheet, mediaType;
+
+    if (document.styleSheets.length > 0) {
+      for (var i = 0, l = document.styleSheets.length; i < l; i++) {
+        if (document.styleSheets[i].disabled)
+          continue;
+        var media = document.styleSheets[i].media;
+        mediaType = typeof media;
+
+        if (mediaType === 'string') {
+          if (media === '' || (media.indexOf('screen') !== -1)) {
+            styleSheet = document.styleSheets[i];
+          }
+        } else if (mediaType == 'object') {
+          if (media.mediaText === '' || (media.mediaText.indexOf('screen') !== -1)) {
+            styleSheet = document.styleSheets[i];
+          }
+        }
+
+        if (typeof styleSheet !== 'undefined')
+          break;
+      }
+    }
+
+    if (typeof styleSheet === 'undefined') {
+      var styleSheetElement = document.createElement('style');
+      styleSheetElement.type = 'text/css';
+      document.getElementsByTagName('head')[0].appendChild(styleSheetElement);
+
+      for (i = 0; i < document.styleSheets.length; i++) {
+        if (document.styleSheets[i].disabled) {
+          continue;
+        }
+        styleSheet = document.styleSheets[i];
+      }
+
+      mediaType = typeof styleSheet.media;
+    }
+
+    if (mediaType === 'string') {
+      for (var i = 0, l = styleSheet.rules.length; i < l; i++) {
+        if (styleSheet.rules[i].selectorText && styleSheet.rules[i].selectorText.toLowerCase() == selector.toLowerCase()) {
+          styleSheet.rules[i].style.cssText = style;
+          return;
+        }
+      }
+      styleSheet.addRule(selector, style);
+    } else if (mediaType === 'object') {
+      var styleSheetLength = (styleSheet.cssRules) ? styleSheet.cssRules.length : 0;
+      for (var i = 0; i < styleSheetLength; i++) {
+        if (styleSheet.cssRules[i].selectorText && styleSheet.cssRules[i].selectorText.toLowerCase() == selector.toLowerCase()) {
+          styleSheet.cssRules[i].style.cssText = style;
+          return;
+        }
+      }
+      styleSheet.insertRule(selector + '{' + style + '}', styleSheetLength);
+    }
+  }
+</script> 
+
+
+    <script>
+        $(function () {
+            let elPC = '', elMO = '';
+
+            // 이벤트 목록
+            const eventList = [
+                { idx: 0, pc: 'pop1.jpg', mo: 'pop1_m.jpg', tab: '리뉴얼 오픈', color: '#d7b785', link: '' },
+                { idx: 1, pc: 'pop1.jpg', mo: 'pop1_m.jpg', tab: '7월 진료일정', color: '#c7bba3', link: '' },
+                { idx: 2, pc: 'pop1.jpg', mo: 'pop1_m.jpg', tab: '써마지FLX 런칭', color: '#250729', link: '' },
+                { idx: 3, pc: 'pop1.jpg', mo: 'pop1_m.jpg', tab: '쁘띠성형', color: '#c4affb', link: '' },
+                { idx: 4, pc: 'pop1.jpg', mo: 'pop1_m.jpg', tab: '올인원피부/리프팅', color: '#ebb889', link: '' },
+                { idx: 5, pc: 'pop1.jpg', mo: 'pop1_m.jpg', tab: '제모이벤트', color: '#032dff', link: '' },
+                { idx: 6, pc: 'pop1.jpg', mo: 'pop1_m.jpg', tab: '면역수액', color: '#44b42d', link: '' },
+                { idx: 7, pc: 'pop1.jpg', mo: 'pop1_m.jpg', tab: '싹빼다이어트', color: '#ba658e', link: '' },
+                { idx: 8, pc: 'pop1.jpg', mo: 'pop1_m.jpg', tab: '첫방문 EVENT', color: '#ff9202', link: '' },
+                { idx: 9, pc: 'pop1.jpg', mo: 'pop1_m.jpg', tab: '골드타임 EVENT', color: '#003b2d', link: '' }
+            ];
+
+            // 탭 콘텐츠 생성
+            eventList.forEach(item => {
+                if (item.link) {
+                    elPC = '<div id="tab-' + item.idx + '" class="tab-content"><div class="pc_img"><a href="' + item.link + '" target="_blank"><img src="/img/' + item.pc + '"></a></div></div>';
+                    elMO = '<div id="tab-' + item.idx + '" class="tab-content"><div class="m_img"><a href="' + item.link + '" target="_blank"><img src="/img/' + item.mo + '"></a></div></div>';
+                } else {
+                    elPC = '<div id="tab-' + item.idx + '" class="tab-content"><div class="pc_img"><img src="/img/' + item.pc + '"></div></div>';
+                    elMO = '<div id="tab-' + item.idx + '" class="tab-content"><div class="m_img"><img src="/img/' + item.mo + '"></div></div>';
+                }
+                $('.tab_wrap').append(elPC);
+            });
+
+            // 탭 생성
+            $('#popup_bg .tab_wrap').append('<ul class="tab"></ul>');
+
+            eventList.forEach(item => {
+                let tabBtn = '<li class="tab-link tab-link0' + item.idx + '" data-tab="tab-' + item.idx + '">' + item.tab + '</li>';
+                $('#popup_bg .tab').append(tabBtn);
+                createCSSSelector('.layer_popup .current.tab-link0' + item.idx, 'background:' + item.color + ' !important');
+            });
+
+            // 첫번째 탭 활성화
+            $('#popup_bg .tab-content').eq(0).addClass('current');
+            $('#popup_bg .tab-link').eq(0).addClass('current');
+
+            // 탭 클릭 이벤트
+            $('#popup_bg .tab li').click(function () {
+                var tab_id = $(this).attr('data-tab');
+                $('#popup_bg .tab li, #popup_bg .tab-content').removeClass('current');
+                $(this).addClass('current');
+                $('#' + tab_id).addClass('current');
+            });
+
+            // 자동탭
+            let int = 0;
+            let AUTO_TAB = 3000;
+            let TABNUM = $('.layer_popup .tab_wrap .tab li').length;
+
+            function CHANGE_TAB() {
+                var tab_id = $('.popwrap_m .tab li').eq(int).attr('data-tab');
+                $('.popwrap_m .tab li, .popwrap_m .tab-content').removeClass('current');
+                $('.popwrap_m .tab li').eq(int).addClass('current');
+                $("#" + tab_id).addClass('current');
+
+                int++;
+                $('.popwrap_m .tab li').on('click', function () {
+                    int = $(this).index();
+                });
+                if (int == TABNUM) int = 0;
+            }
+
+            if (AUTO_TAB !== 0) {
+                setInterval(CHANGE_TAB, AUTO_TAB);
+            }
+        });
+    </script>
+
+
+
+
+    <div id="popup_bg">
+        <div class="layer_popup">
+            <div class="pop_wrap">
+
+
+
+                <script>
+                    /**
+                     * * 싱글 팝업 닫기 클릭
+                     * * 열려 있는 멀티팝업의 개수를 구한다.
+                     * * 열려 있는 멀티팝업이 없다면 배경을 없애고 종료한다.
+                     */
+
+                    function closeSingle(id) {
+                        let openOtherPopup = 0; // off 클래스 초기화
+
+                        // 열려 있는 멀티팝업의 개수 구하기
+                        $('.popwrap_m').each(function () {
+                            if ($(this).hasClass('off') === false) {
+                                openOtherPopup++;
+                            }
+                        });
+
+                        // 열려 있는 다른 싱글팝업의 개수 구하기
+                        $('.popwrap_s').not("#" + id).each(function () {
+                            if ($(this).hasClass('off') === false) {
+                                openOtherPopup++;
+                            }
+                        });
+
+                        // console.log(openOtherPopup);
+
+                        if (openOtherPopup === 0) {
+                            $("#popup_bg").fadeOut();
+                        } else {
+                            $("#" + id).addClass('off').fadeOut(); // off 클래스 추가하면서 닫기
+                        }
+                    }
+                </script>
+
+                <div id="pop01" class="popwrap_m">
+                    <div class="tab_wrap">
+                    </div>
+                    <div class="layer_close">
+                        <ul>
+                            <li class="layer_CLOSETODAY"><a href="javascript:;" onclick="CLOSETODAY('pop01')"><img
+                                        src="/img/checkbox.png" alt="오늘하루안보기">
+                                    <span class="close_txt">오늘 하루 안보기</span></a></li>
+                            <li class="layer_close_btn"><a href="javascript:;" onclick="closeMulti('pop01')"><img
+                                        src="/img/closed_btn.png" alt="그냥닫기" /></a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script type="text/javascript">
+        $(function () {
+            $('#slide').sliderPro({
+                width: 1000,
+                height: 600,
+                arrows: true,
+                buttons: false,
+                slideDistance: 0,
+                waitForLayers: true,
+                thumbnailWidth: 200,
+                thumbnailHeight: 55,
+                thumbnailPointer: true,
+                autoplay: true,
+                autoScaleLayers: false,
+                breakpoints: {
+                    1000: {
+                        width: 400,
+                        height: 565,
+                        arrows: false,
+                        thumbnailWidth: 8,
+                        thumbnailHeight: 8
+                    }
+                }
+            });
+        });
+    </script>
+
+    <style>
+        .pc_img {
+            display: block !important
+        }
+
+        .m_img {
+            display: none !important
+        }
+
+        html.lock {
+            overflow: hidden;
+        }
+
+        #popup_bg {
+            filter: alpha(opacity=75);
+            opacity: 1;
+            -moz-opacity: 1;
+            background-color: #000c;
+            height: 100%;
+            left: 0;
+            position: fixed;
+            text-align: left;
+            top: 0;
+            width: 100%;
+            z-index: 10000;
+            display: none;
+        }
+
+        .popwrap_m {
+            position: relative;
+            display: none;
+            float: left;
+        }
+
+        .layer_popup {
+            box-sizing: border-box;
+            position: absolute;
+            width: 100%;
+            top: 50%;
+            z-index: 99999;
+            transform: translateY(-50%);
+        }
+
+        .layer_popup a {
+            text-decoration: none;
+        }
+
+        .layer_popup ul {
+            list-style: none;
+            padding: 0;
+            margin: 0
+        }
+
+        .layer_popup img {
+            vertical-align: top;
+            max-width: 100%;
+            width: 100%;
+        }
+
+        .layer_popup .layer_close {
+            height: 50px;
+            width: 110%;
+            background-color: #000;
+            position: Absolute;
+        }
+
+        .layer_popup .layer_CLOSETODAY {
+            float: left;
+            padding: 10px 20px;
+        }
+
+        .layer_popup .layer_close_btn {
+            float: right;
+        }
+
+        .layer_popup .layer_close_btn a {
+            padding: 15px;
+            display: block;
+        }
+
+        .layer_popup .layer_CLOSETODAY img {
+            vertical-align: middle;
+            width: 30px;
+            height: 30px;
+            display: inline-block;
+        }
+
+        .layer_popup .pop_wrap {
+            margin: auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        .layer_popup .tab_wrap:after {
+            display: block;
+            content: "";
+            clear: both
+        }
+
+        .layer_popup .tab_wrap {
+            max-width: 100%;
+            margin: auto;
+            /* display: flex; */
+        }
+
+        .layer_popup .tab_wrap .tab-content {
+            display: none;
+            width: 110%;
+        }
+
+        .layer_popup .tab_wrap .tab-content br {
+            display: none;
+        }
+
+        .layer_popup .tab_wrap .tab-content.current {
+            displaY: block;
+        }
+
+        .layer_popup .tab_wrap>a {
+            width: 100%;
+        }
+
+        .layer_popup .tab_wrap .tab {
+            width: 110%;
+            display: flex;
+            /* align-items: anchor-center; */
+            background: #000;
+            flex-wrap: wrap;
+        }
+
+        .layer_popup .tab_wrap .tab li {
+            width: calc(100% / 10);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+            font-size: 16px;
+            color: #fff;
+            text-align: center;
+            cursor: pointer;
+            padding: .5rem;
+        }
+
+        .layer_popup .tab_wrap .tab li>div {
+            font-weight: 400;
+        }
+
+        .layer_popup .tab_wrap .tab li>div span {
+            display: block;
+            font-size: 1.75rem;
+            font-weight: 600;
+        }
+
+        .close_txt {
+            padding-left: 10px;
+            color: #a2a2a2;
+            font-size: 16px;
+        }
+
+        @media(max-width:1000px) {
+            .layer_popup {
+                position: static;
+                top: auto;
+                transform: none;
+            }
+
+            .layer_popup .pop_wrap {
+                flex-wrap: wrap;
+                width: 80%;
+                margin-left: 10%;
+            }
+
+            .layer_popup .layer_close {
+                height: 30px;
+                width: 100%;
+            }
+
+            .layer_popup .tab_wrap {
+                width: 100%;
+            }
+        }
+
+        @media(max-width:767px) {
+            .m_img {
+                display: block !important
+            }
+
+            .pc_img {
+                display: none !important
+            }
+
+            #popup_bg {
+                overflow-y: scroll;
+            }
+
+            .layer_popup .tab_wrap .tab-content.current {
+                float: none;
+                width: 100%;
+            }
+
+            .layer_popup .tab_wrap {
+                display: block;
+            }
+
+            .layer_popup .tab_wrap .tab {
+                float: none;
+                width: 100%;
+                position: unset
+            }
+
+            .layer_popup .tab_wrap .popwrap_m {
+                width: 100% ! important;
+                float: none
+            }
+
+            .layer_popup img {
+                width: 100%;
+            }
+
+            .tab_menu li a {
+                font-size: 12px
+            }
+
+            .close_txt {
+                font-size: 12px
+            }
+
+            .layer_popup .tab_wrap .tab li {
+                width: calc(100% / 3);
+                font-size: 10px;
+                padding: 1rem;
+                float: left;
+            }
+
+            .layer_popup .tab_wrap .tab li>div span {
+                font-size: 12px;
+            }
+
+            /* 모바일 */
+            #popup_bg .num1 .tab-link:nth-child(1) {
+                width: 100%;
+            }
+
+            /* #popup_bg .num2 .tab-link:nth-child(1),
+    #popup_bg .num2 .tab-link:nth-child(2) {
+      width: 50%;
+    }
+
+    #popup_bg .num3 .tab-link:nth-child(1),
+    #popup_bg .num3 .tab-link:nth-child(2),
+    #popup_bg .num3 .tab-link:nth-child(3) {
+      width: 33.33%;
+    }
+
+    #popup_bg .num4 .tab-link:nth-child(1),
+    #popup_bg .num4 .tab-link:nth-child(2),
+    #popup_bg .num4 .tab-link:nth-child(3),
+    #popup_bg .num4 .tab-link:nth-child(4) {
+      width: 25%;
+    }
+
+    #popup_bg .num5 .tab-link:nth-child(1),
+    #popup_bg .num5 .tab-link:nth-child(2) {
+      width: 50%;
+    }
+
+    #popup_bg .num5 .tab-link:nth-child(3),
+    #popup_bg .num5 .tab-link:nth-child(4),
+    #popup_bg .num5 .tab-link:nth-child(5) {
+      width: 33.33%;
+    }
+
+    #popup_bg .num6 .tab-link:nth-child(1),
+    #popup_bg .num6 .tab-link:nth-child(2),
+    #popup_bg .num6 .tab-link:nth-child(3),
+    #popup_bg .num6 .tab-link:nth-child(4),
+    #popup_bg .num6 .tab-link:nth-child(5),
+    #popup_bg .num6 .tab-link:nth-child(6) {
+      width: 33.33%;
+    }
+
+    #popup_bg .num7 .tab-link:nth-child(1),
+    #popup_bg .num7 .tab-link:nth-child(2),
+    #popup_bg .num7 .tab-link:nth-child(3),
+    #popup_bg .num7 .tab-link:nth-child(4) {
+      width: 50%;
+    }
+
+    #popup_bg .num7 .tab-link:nth-child(5),
+    #popup_bg .num7 .tab-link:nth-child(6),
+    #popup_bg .num7 .tab-link:nth-child(7) {
+      width: 33.33%;
+    }
+
+    #popup_bg .num8 .tab-link:nth-child(1),
+    #popup_bg .num8 .tab-link:nth-child(2) {
+      width: 50%;
+    }
+
+    #popup_bg .num8 .tab-link:nth-child(3),
+    #popup_bg .num8 .tab-link:nth-child(4),
+    #popup_bg .num8 .tab-link:nth-child(5),
+    #popup_bg .num8 .tab-link:nth-child(6),
+    #popup_bg .num8 .tab-link:nth-child(7),
+    #popup_bg .num8 .tab-link:nth-child(8) {
+      width: 33.33%;
+    }
+
+    #popup_bg .num9 .tab-link:nth-child(1),
+    #popup_bg .num9 .tab-link:nth-child(2),
+    #popup_bg .num9 .tab-link:nth-child(3),
+    #popup_bg .num9 .tab-link:nth-child(4),
+    #popup_bg .num9 .tab-link:nth-child(5),
+    #popup_bg .num9 .tab-link:nth-child(6),
+    #popup_bg .num9 .tab-link:nth-child(7),
+    #popup_bg .num9 .tab-link:nth-child(8),
+    #popup_bg .num9 .tab-link:nth-child(9) {
+      width: 33.33%;
+    }
+
+    #popup_bg .num10 .tab-link:nth-child(1),
+    #popup_bg .num10 .tab-link:nth-child(2),
+    #popup_bg .num10 .tab-link:nth-child(3),
+    #popup_bg .num10 .tab-link:nth-child(4) {
+      width: 50%;
+    }
+
+    #popup_bg .num10 .tab-link:nth-child(5),
+    #popup_bg .num10 .tab-link:nth-child(6),
+    #popup_bg .num10 .tab-link:nth-child(7),
+    #popup_bg .num10 .tab-link:nth-child(8),
+    #popup_bg .num10 .tab-link:nth-child(9),
+    #popup_bg .num10 .tab-link:nth-child(10) {
+      width: 33.33%;
+    }
+  } */
+
+            .layer_popup .tab_wrap .tab-content {
+                width: 100%;
+            }
+
+            .layer_popup .layer_CLOSETODAY {
+                padding: 5px 10px;
+            }
+
+            .layer_popup .layer_CLOSETODAY img {
+                width: 20px;
+                height: 20px;
+            }
+
+            .layer_popup .layer_close_btn a {
+                padding: 5px 10px;
+            }
+        }
+
+        @media(max-width:550px) {
+            .layer_popup.pop_wrap {
+                width: 90%;
+                margin-left: 5%;
+            }
+
+            .layer_popup.tab_wrap.tab-content {
+                width: 100%;
+            }
+
+            .layer_popup.tab_wrap.tab {
+                position: relative;
+                top: 0;
+                left: 0;
+                width: 100%;
+            }
+
+            .layer_popup.tab_wrap.tabli>divspan {
+                font-size: 1em;
+            }
+
+            .layer_popup.layer_close {
+                background-color: rgba(0, 0, 0, .7);
+            }
+        }
+    </style>
+
+    <!-- 싱글팝업 -->
+</body>
+</html>
